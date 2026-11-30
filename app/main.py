@@ -106,7 +106,7 @@ def main():
         except:
             tb = sys.exception().__traceback__
             return tb
-        return output
+        return str(output)
 
     messages = [{"role": "user", "content": args.p}]
     tool_calls = []
