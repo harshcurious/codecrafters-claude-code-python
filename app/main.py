@@ -67,6 +67,7 @@ def main():
 
     # if tool_name ==
     if chat.choices[0].message.tool_calls is None:
+        print(chat.choices[0].message.content)
         return 0
     # print(chat.choices[0].message.tool_calls)
     # print("=" * 6)
