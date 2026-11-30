@@ -1,3 +1,4 @@
+import json
 import argparse
 import os
 import sys
@@ -6,8 +7,9 @@ from openai import OpenAI
 
 load_dotenv()
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+API_KEY = os.getenv(key="OPENROUTER_API_KEY")
+BASE_URL = os.getenv(key="OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+MODEL = os.getenv(key="MODEL", default="anthropic/claude-haiku-4.5")
 
 
 def main():
@@ -39,9 +41,19 @@ def main():
             },
         }
     ]
+    # tool_list = [t["function"]["name"] for t in tools]
+
+    def read(path):
+        try:
+            with open(path, "r") as file:
+                content = file.read()
+        except:
+            return FileNotFoundError
+        return content
 
     chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
+        # model="anthropic/claude-haiku-4.5",
+        model=MODEL,
         messages=[{"role": "user", "content": args.p}],
         tools=tools,
     )
@@ -49,10 +61,32 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
+    # print(chat.choices[0].message)
+    # print("=" * 6)
+    # print(chat.choices[0].message.content)
+
+    # if tool_name ==
+    if chat.choices[0].message.tool_calls is None:
+        return 0
+    # print(chat.choices[0].message.tool_calls)
+    # print("=" * 6)
+    tool_call = chat.choices[0].message.tool_calls[0]
+
+    # print(tool_call.function.name)
+    # print("=" * 6)
+    # print(tool_call.function.arguments)
+    # print("=" * 6)
+    # print(json.loads(tool_call.function.arguments))
+    # print("=" * 6)
+    tool_name = tool_call.function.name  # to match against tool list
+    tool_arg = json.loads(tool_call.function.arguments)
+    if tool_name == "Read":
+        file_content = read(tool_arg["file_path"])
+        print(file_content)
+
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
-    # print(chat.choices[0].message)
-    print(chat.choices[0].message.content)
+
     return 0
 
 
