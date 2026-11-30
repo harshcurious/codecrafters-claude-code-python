@@ -107,10 +107,10 @@ def main():
             output = subprocess.run(
                 command, shell=True, capture_output=True, text=True, check=True
             )
-            print("**********")
-            print(output.returncode)
-            print(f"{output.stdout=}")
-            print("**********")
+            # print("**********")
+            # print(output.returncode)
+            # print(f"{output.stdout=}")
+            # print("**********")
         except:
             tb = traceback.format_exc()
             return tb
@@ -150,8 +150,8 @@ def main():
                     "content": bash_outcome,
                 }
             messages += [tool_output]
-        pprint(messages)
-        print("=======")
+        # pprint(messages)
+        # print("=======")
         chat = client.chat.completions.create(
             model=MODEL,
             messages=messages,
