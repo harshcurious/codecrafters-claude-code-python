@@ -39,16 +39,47 @@ def main():
                     "required": ["file_path"],
                 },
             },
-        }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                    "type": "object",
+                    "required": ["file_path", "content"],
+                    "properties": {
+                        "file_path": {
+                            "type": "string",
+                            "description": "The path of the file to write to",
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "The content to write to the file",
+                        },
+                    },
+                },
+            },
+        },
     ]
     # tool_list = [t["function"]["name"] for t in tools]
 
-    def read(path):
+    def read_file(path: str):
         try:
             with open(path, "r") as file:
                 content = file.read()
         except:
-            return FileNotFoundError
+            tb = sys.exception().__traceback__
+            return tb
+        return content
+
+    def write_file(path: str, content: str):
+        try:
+            with open(path, "w") as file:
+                file.write(content)
+        except:
+            tb = sys.exception().__traceback__
+            return tb
         return content
 
     # chat = client.chat.completions.create(
@@ -117,14 +148,22 @@ def main():
             tool_name = tool_call.function.name
             tool_arg = json.loads(tool_call.function.arguments)
             if tool_name == "Read":
-                file_content = read(tool_arg["file_path"])
+                read_outcome = read_file(tool_arg["file_path"])
                 # print(file_content)
                 tool_output = {
                     "role": "tool",
                     "tool_call_id": tool_call_id,
-                    "content": file_content,
+                    "content": read_outcome,
+                }
+            elif tool_name == "Write":
+                write_outcome = write_file(tool_arg["file_path"], tool_arg["content"])
+                tool_output = {
+                    "role": "tool",
+                    "tool_call_id": tool_call_id,
+                    "content": write_outcome,
                 }
             messages += [tool_output]
+        # print(messages, "\n", "=======")
         chat = client.chat.completions.create(
             model=MODEL,
             messages=messages,
