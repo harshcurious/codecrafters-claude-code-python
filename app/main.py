@@ -1,3 +1,4 @@
+from pprint import pprint
 import traceback
 import subprocess
 import json
@@ -88,7 +89,7 @@ def main():
             with open(path, "r") as file:
                 content = file.read()
         except:
-            tb = sys.exception().__traceback__
+            tb = traceback.format_exc()
             return tb
         return content
 
@@ -103,7 +104,13 @@ def main():
 
     def bash_command(command: str):
         try:
-            output = subprocess.run(command, capture_output=True, text=True, check=True)
+            output = subprocess.run(
+                command, shell=True, capture_output=True, text=True, check=True
+            )
+            print("**********")
+            print(output.returncode)
+            print(f"{output.stdout=}")
+            print("**********")
         except:
             tb = traceback.format_exc()
             return tb
@@ -112,7 +119,9 @@ def main():
 
     messages = [{"role": "user", "content": args.p}]
     tool_calls = []
-    while tool_calls is not None:
+    i = 0
+    while tool_calls is not None and i <= 5:
+        i += 1
         if tool_calls != []:
             tool_call = chat.choices[0].message.tool_calls[0]
             tool_call_id = tool_call.id
@@ -124,24 +133,25 @@ def main():
                 tool_output = {
                     "role": "tool",
                     "tool_call_id": tool_call_id,
-                    "tool_result": read_outcome,
+                    "content": read_outcome,
                 }
             elif tool_name == "Write":
                 write_outcome = write_file(tool_arg["file_path"], tool_arg["content"])
                 tool_output = {
                     "role": "tool",
                     "tool_call_id": tool_call_id,
-                    "tool_result": write_outcome,
+                    "content": write_outcome,
                 }
             elif tool_name == "Bash":
                 bash_outcome = bash_command(tool_arg["command"])
                 tool_output = {
                     "role": "tool",
                     "tool_call_id": tool_call_id,
-                    "tool_result": bash_outcome,
+                    "content": bash_outcome,
                 }
-            # messages += [tool_output]
-        print(messages, "\n", "=======")
+            messages += [tool_output]
+        pprint(messages)
+        print("=======")
         chat = client.chat.completions.create(
             model=MODEL,
             messages=messages,
