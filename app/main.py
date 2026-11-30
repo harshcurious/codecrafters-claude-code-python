@@ -1,3 +1,4 @@
+import traceback
 import subprocess
 import json
 import argparse
@@ -96,7 +97,7 @@ def main():
             with open(path, "w") as file:
                 file.write(content)
         except:
-            tb = sys.exception().__traceback__
+            tb = traceback.format_exc()
             return tb
         return content
 
@@ -104,7 +105,7 @@ def main():
         try:
             output = subprocess.run(command, capture_output=True, text=True, check=True)
         except:
-            tb = sys.exception().__traceback__
+            tb = traceback.format_exc()
             return tb
         return f"{output.returncode=}, {output.stdout
         =}, {output.stderr=}"
