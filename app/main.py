@@ -61,11 +61,11 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
-    # print(chat.choices[0].message)
-    # print("=" * 6)
-    # print(chat.choices[0].message.content)
+    print(chat.choices[0].message)
+    print("=" * 6)
+    print(chat.choices[0].message.content)
 
-    # if tool_name ==
+    # No tool call
     if chat.choices[0].message.tool_calls is None:
         print(chat.choices[0].message.content)
         return 0
@@ -85,6 +85,16 @@ def main():
         file_content = read(tool_arg["file_path"])
         print(file_content)
 
+    input = [{"role": "user", "content": args.p}] + [chat]
+    print(input)
+
+    # while tool_call:
+    #     response = client.chat.completions.create(
+    #         model=MODEL,
+    #         messages=[{"role": "user", "content": args.p}],
+    #         tools=tools,
+    #     )
+    #     message =
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
 
