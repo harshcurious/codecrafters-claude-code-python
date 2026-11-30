@@ -122,21 +122,21 @@ def main():
                 read_outcome = read_file(tool_arg["file_path"])
                 # print(file_content)
                 tool_output = {
-                    "role": "tool",
+                    "role": "tool_result",
                     "tool_call_id": tool_call_id,
                     "content": read_outcome,
                 }
             elif tool_name == "Write":
                 write_outcome = write_file(tool_arg["file_path"], tool_arg["content"])
                 tool_output = {
-                    "role": "tool",
+                    "role": "tool_result",
                     "tool_call_id": tool_call_id,
                     "content": write_outcome,
                 }
             elif tool_name == "Bash":
                 bash_outcome = bash_command(tool_arg["command"])
                 tool_output = {
-                    "role": "tool",
+                    "role": "tool_result",
                     "tool_call_id": tool_call_id,
                     "content": bash_outcome,
                 }
