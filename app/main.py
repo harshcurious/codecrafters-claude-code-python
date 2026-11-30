@@ -51,27 +51,27 @@ def main():
             return FileNotFoundError
         return content
 
-    chat = client.chat.completions.create(
-        # model="anthropic/claude-haiku-4.5",
-        model=MODEL,
-        messages=[{"role": "user", "content": args.p}],
-        tools=tools,
-    )
+    # chat = client.chat.completions.create(
+    #     # model="anthropic/claude-haiku-4.5",
+    #     model=MODEL,
+    #     messages=[{"role": "user", "content": args.p}],
+    #     tools=tools,
+    # )
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+    # if not chat.choices or len(chat.choices) == 0:
+    #     raise RuntimeError("no choices in response")
 
-    print(chat.choices[0].message)
-    print("=" * 6)
-    print(chat.choices[0].message.content)
+    # print(chat.choices[0].message)
+    # print("=" * 6)
+    # print(chat.choices[0].message.content)
 
     # No tool call
-    if chat.choices[0].message.tool_calls is None:
-        print(chat.choices[0].message.content)
-        return 0
+    # if chat.choices[0].message.tool_calls is None:
+    #     print(chat.choices[0].message.content)
+    #     return 0
     # print(chat.choices[0].message.tool_calls)
     # print("=" * 6)
-    tool_call = chat.choices[0].message.tool_calls[0]
+    # tool_call = chat.choices[0].message.tool_calls[0]
 
     # print(tool_call.function.name)
     # print("=" * 6)
@@ -79,14 +79,24 @@ def main():
     # print("=" * 6)
     # print(json.loads(tool_call.function.arguments))
     # print("=" * 6)
-    tool_name = tool_call.function.name  # to match against tool list
-    tool_arg = json.loads(tool_call.function.arguments)
-    if tool_name == "Read":
-        file_content = read(tool_arg["file_path"])
-        print(file_content)
+    # tool_call_id = tool_call.id
+    # tool_name = tool_call.function.name  # to match against tool list
+    # tool_arg = json.loads(tool_call.function.arguments)
+    # if tool_name == "Read":
+    #     file_content = read(tool_arg["file_path"])
+    #     print(file_content)
+    #     tool_output = {
+    #         "role": "tool",
+    #         "tool_call_id": tool_call_id,
+    #         "content": file_content,
+    #     }
 
-    input = [{"role": "user", "content": args.p}] + [chat]
-    print(input)
+    # input = (
+    #     [{"role": "user", "content": args.p}]
+    #     + [chat.choices[0].message.model_dump()]
+    #     + [tool_output]
+    # )
+    # print(input)
 
     # while tool_call:
     #     response = client.chat.completions.create(
@@ -97,6 +107,31 @@ def main():
     #     message =
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
+
+    messages = [{"role": "user", "content": args.p}]
+    tool_calls = []
+    while tool_calls is not None:
+        if tool_calls != []:
+            tool_call = chat.choices[0].message.tool_calls[0]
+            tool_call_id = tool_call.id
+            tool_name = tool_call.function.name
+            tool_arg = json.loads(tool_call.function.arguments)
+            if tool_name == "Read":
+                file_content = read(tool_arg["file_path"])
+                print(file_content)
+                tool_output = {
+                    "role": "tool",
+                    "tool_call_id": tool_call_id,
+                    "content": file_content,
+                }
+            messages += [tool_output]
+        chat = client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            tools=tools,
+        )
+        tool_calls = chat.choices[0].message.tool_calls
+        messages += [chat.choices[0].message.model_dump()]
 
     return 0
 
