@@ -133,6 +133,7 @@ def main():
         tool_calls = chat.choices[0].message.tool_calls
         messages += [chat.choices[0].message.model_dump()]
 
+    print(chat.choices[0].message.content)
     return 0
 
 
