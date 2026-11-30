@@ -1,3 +1,4 @@
+import subprocess
 import json
 import argparse
 import os
@@ -61,6 +62,23 @@ def main():
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                    "type": "object",
+                    "required": ["command"],
+                    "properties": {
+                        "command": {
+                            "type": "string",
+                            "description": "The command to execute",
+                        }
+                    },
+                },
+            },
+        },
     ]
     # tool_list = [t["function"]["name"] for t in tools]
 
@@ -82,62 +100,13 @@ def main():
             return tb
         return content
 
-    # chat = client.chat.completions.create(
-    #     # model="anthropic/claude-haiku-4.5",
-    #     model=MODEL,
-    #     messages=[{"role": "user", "content": args.p}],
-    #     tools=tools,
-    # )
-
-    # if not chat.choices or len(chat.choices) == 0:
-    #     raise RuntimeError("no choices in response")
-
-    # print(chat.choices[0].message)
-    # print("=" * 6)
-    # print(chat.choices[0].message.content)
-
-    # No tool call
-    # if chat.choices[0].message.tool_calls is None:
-    #     print(chat.choices[0].message.content)
-    #     return 0
-    # print(chat.choices[0].message.tool_calls)
-    # print("=" * 6)
-    # tool_call = chat.choices[0].message.tool_calls[0]
-
-    # print(tool_call.function.name)
-    # print("=" * 6)
-    # print(tool_call.function.arguments)
-    # print("=" * 6)
-    # print(json.loads(tool_call.function.arguments))
-    # print("=" * 6)
-    # tool_call_id = tool_call.id
-    # tool_name = tool_call.function.name  # to match against tool list
-    # tool_arg = json.loads(tool_call.function.arguments)
-    # if tool_name == "Read":
-    #     file_content = read(tool_arg["file_path"])
-    #     print(file_content)
-    #     tool_output = {
-    #         "role": "tool",
-    #         "tool_call_id": tool_call_id,
-    #         "content": file_content,
-    #     }
-
-    # input = (
-    #     [{"role": "user", "content": args.p}]
-    #     + [chat.choices[0].message.model_dump()]
-    #     + [tool_output]
-    # )
-    # print(input)
-
-    # while tool_call:
-    #     response = client.chat.completions.create(
-    #         model=MODEL,
-    #         messages=[{"role": "user", "content": args.p}],
-    #         tools=tools,
-    #     )
-    #     message =
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    # print("Logs from your program will appear here!", file=sys.stderr)
+    def bash_command(command: str):
+        try:
+            output = subprocess.run(command, capture_output=True, text=True, check=True)
+        except:
+            tb = sys.exception().__traceback__
+            return tb
+        return output
 
     messages = [{"role": "user", "content": args.p}]
     tool_calls = []
@@ -161,6 +130,13 @@ def main():
                     "role": "tool",
                     "tool_call_id": tool_call_id,
                     "content": write_outcome,
+                }
+            elif tool_name == "Bash":
+                bash_outcome = bash_command(tool_arg["command"])
+                tool_output = {
+                    "role": "tool",
+                    "tool_call_id": tool_call_id,
+                    "content": bash_outcome,
                 }
             messages += [tool_output]
         # print(messages, "\n", "=======")
