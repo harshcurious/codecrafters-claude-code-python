@@ -118,7 +118,7 @@ def main():
             tool_arg = json.loads(tool_call.function.arguments)
             if tool_name == "Read":
                 file_content = read(tool_arg["file_path"])
-                print(file_content)
+                # print(file_content)
                 tool_output = {
                     "role": "tool",
                     "tool_call_id": tool_call_id,
