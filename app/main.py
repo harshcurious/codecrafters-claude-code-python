@@ -106,7 +106,7 @@ def main():
         except:
             tb = sys.exception().__traceback__
             return tb
-        return f"{output.returncode=}, {output.
+        return f"{output.returncode=}, {output.stdout
         =}, {output.stderr=}"
 
     messages = [{"role": "user", "content": args.p}]
