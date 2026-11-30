@@ -139,7 +139,7 @@ def main():
                     "content": bash_outcome,
                 }
             messages += [tool_output]
-        # print(messages, "\n", "=======")
+        print(messages, "\n", "=======")
         chat = client.chat.completions.create(
             model=MODEL,
             messages=messages,
